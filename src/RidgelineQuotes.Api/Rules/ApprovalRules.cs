@@ -8,6 +8,7 @@ public sealed record ApprovalRules
 {
     public required double ExportMaxAgeHours { get; init; }
     public required double StockMaxAgeHours { get; init; }
+    public required double DuplicateWindowHours { get; init; }
     public required decimal MinExtractionConfidence { get; init; }
 
     /// <summary>Sorted by seniority, highest first: the first match decides. No match means specialist only.</summary>
@@ -36,6 +37,7 @@ public sealed record ApprovalRules
         Require(rules is not null, "the file is empty");
         Require(rules!.ExportMaxAgeHours > 0, "export_max_age_hours must be positive");
         Require(rules.StockMaxAgeHours > 0, "stock_max_age_hours must be positive");
+        Require(rules.DuplicateWindowHours > 0, "duplicate_window_hours must be positive");
         Require(rules.MinExtractionConfidence is >= 0 and <= 1, "min_extraction_confidence must be between 0 and 1");
         Require(rules.ApprovalTiers is { Count: > 0 }, "approval_tiers must not be empty");
         foreach (var tier in rules.ApprovalTiers)

@@ -1,5 +1,6 @@
 using RidgelineQuotes.Api.Configuration;
 using RidgelineQuotes.Api.Data;
+using RidgelineQuotes.Api.Duplicates;
 using RidgelineQuotes.Api.Pricing;
 using RidgelineQuotes.Api.Routing;
 using RidgelineQuotes.Api.Rules;
@@ -23,6 +24,7 @@ builder.Services.AddSingleton(new StockRules(MaxReadingAge: TimeSpan.FromHours(r
 builder.Services.AddSingleton(new StockRetryOptions());
 builder.Services.AddSingleton<PricingService>();
 builder.Services.AddSingleton<ApprovalRouter>();
+builder.Services.AddSingleton<DuplicateDetector>();
 builder.Services.AddHttpClient<StockApiClient>(client => client.BaseAddress = settings.StockApiUrl);
 builder.Services.AddTransient<StockCheckService>();
 

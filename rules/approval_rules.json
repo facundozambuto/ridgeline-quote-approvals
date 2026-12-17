@@ -1,6 +1,7 @@
 {
   "export_max_age_hours": 36,
   "stock_max_age_hours": 24,
+  "duplicate_window_hours": 24,
   "min_extraction_confidence": 0.85,
   "approval_tiers": [
     {

@@ -114,6 +114,7 @@ public class RoutingTests
     [Theory]
     [InlineData("\"export_max_age_hours\": 36", "\"export_max_age_hours\": 0")]
     [InlineData("\"stock_max_age_hours\": 24", "\"stock_max_age_hours\": -1")]
+    [InlineData("\"duplicate_window_hours\": 24", "\"duplicate_window_hours\": 0")]
     [InlineData("0.85", "85")]
     [InlineData("net_total_at_least", "net_total_atleast")]
     [InlineData("\"min_extraction_confidence\": 0.85,", "")]

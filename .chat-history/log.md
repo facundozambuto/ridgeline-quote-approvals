@@ -88,3 +88,8 @@
 - user_prompt: "[automated Stop hook feedback, not typed by the user] Codex review of step 4 requested changes: R2-1 (P2) Tier validation misses overlaps between discount and net thresholds."
 - assistant_response_summary: "Accepted R2-1: each tier in rules/approval_rules.json now has a required, unique seniority. ApprovalRules.Parse sorts tiers by it, so file order no longer matters, and RequireReachableTiers rejects a senior tier whose limit is not higher than a junior one. Added tests including Codex's net-only manager scenario. Not committed; third Codex review runs next."
 - files_affected: "rules/approval_rules.json, src/RidgelineQuotes.Api/Rules/ApprovalRules.cs, tests/RidgelineQuotes.Tests/RoutingTests.cs"
+---
+- timestamp: "2026-12-17T00:06:45-03:00"
+- user_prompt: "yes"
+- assistant_response_summary: "Committed step 4 and implemented step 5: DuplicateDetector.Classify returns New, Duplicate, Retry or Conflict; DraftContent.SameLines and Fingerprint; duplicate_window_hours added to rules/approval_rules.json. Duplicates point to the root original, and a different discount or customer adds a flag. Not committed; Codex review runs next."
+- files_affected: "rules/approval_rules.json, src/RidgelineQuotes.Api/Program.cs, src/RidgelineQuotes.Api/Rules/ApprovalRules.cs, src/RidgelineQuotes.Api/Duplicates/DraftContent.cs, src/RidgelineQuotes.Api/Duplicates/DuplicateDetector.cs, tests/RidgelineQuotes.Tests/DuplicateTests.cs, tests/RidgelineQuotes.Tests/RoutingTests.cs"
