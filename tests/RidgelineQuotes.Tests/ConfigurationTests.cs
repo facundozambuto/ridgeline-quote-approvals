@@ -14,7 +14,7 @@ public class ConfigurationTests
     {
         var settings = Read(("APP_FIXED_NOW", ""));
 
-        Assert.Equal("http://localhost:8080/", settings.StockApiUrl.AbsoluteUri);
+        Assert.Equal("http://127.0.0.1:8080/", settings.StockApiUrl.AbsoluteUri);
         Assert.Equal(Path.Combine(Path.GetTempPath(), "data"), settings.DataDirectory);
         Assert.Null(settings.FixedNow);
     }

@@ -63,8 +63,8 @@ public sealed class StockApiClient(HttpClient http)
                 && document.RootElement.TryGetProperty("retry_after_seconds", out var value)
                 && value.ValueKind == JsonValueKind.Number
                 && value.TryGetDouble(out var seconds)
-                && seconds is >= 0 and <= 86_400
-                    ? TimeSpan.FromSeconds(seconds)
+                && seconds >= 0
+                    ? TimeSpan.FromSeconds(Math.Min(seconds, 86_400)) // One day: avoids an overflow, still far too long to wait.
                     : null;
         }
         catch (JsonException)

@@ -48,3 +48,28 @@
 - user_prompt: "before commit and moving, check if you are using the injected clock not DateTime.Now (or something like that)"
 - assistant_response_summary: "Searched src and tests for DateTime/DateTimeOffset Now, UtcNow and Today: none. PricingService gets an injected TimeProvider and uses it for the contract date (CentralToday) and export age (GetUtcNow). Noted that the API uses the real clock unless APP_FIXED_NOW is set. No code changed; step 2 still awaits permission to commit."
 - files_affected: "none"
+---
+- timestamp: "2026-12-16T23:51:48-03:00"
+- user_prompt: "yes, commit step 2 anyway and start step 3"
+- assistant_response_summary: "Committed step 2 with --accept-unapproved (dc05de2) after the review limit was reached with no pending findings. Implemented step 3: StockCheckService.CheckAsync with a Polly pipeline (3s per attempt, 4 retries, exponential backoff, waits at least retry_after_seconds, gives up if asked to wait over 10s), flags for not found, out of stock, older than 24h, missing from response, and 'stock unavailable after retries'. 76 tests pass; also checked against the live mock, an always-503 mock and a dead port. Step 3 not committed; Codex review runs next."
+- files_affected: "src/RidgelineQuotes.Api/Program.cs, src/RidgelineQuotes.Api/RidgelineQuotes.Api.csproj, src/RidgelineQuotes.Api/Stock/StockCheckOptions.cs, src/RidgelineQuotes.Api/Stock/StockCheckService.cs, tests/RidgelineQuotes.Tests/StockCheckTests.cs"
+---
+- timestamp: "2026-12-16T23:52:31-03:00"
+- user_prompt: "yes, commit step 2 anyway and start step 3"
+- assistant_response_summary: "Correction to the previous entry for the same prompt: the first always-503 check had hit an unrelated program on port 8090 (501 responses); repeated on port 18090 with real 503s and it passed. Found that localhost costs about 2s per call on Windows (IPv6 first, mock is IPv4 only), so the default STOCK_API_URL is now http://127.0.0.1:8080 and the attempt timeout is 5s instead of 3s. 76 tests pass."
+- files_affected: ".env.example, src/RidgelineQuotes.Api/Configuration/AppSettings.cs, src/RidgelineQuotes.Api/Stock/StockCheckOptions.cs, tests/RidgelineQuotes.Tests/ConfigurationTests.cs"
+---
+- timestamp: "2026-12-16T23:53:36-03:00"
+- user_prompt: "[automated Stop hook feedback, not typed by the user] Codex review of step 3 requested changes: R1-1 (P2) Retry-After values over 10 seconds disable retries."
+- assistant_response_summary: "Accepted R1-1: StockRetryOptions.MaxRetryAfter raised from 10s to 60s so requested waits such as 11s are honored; longer requests still flag the quote at once so it is never blocked. Added tests for 11s and 60s; 78 tests pass. Not committed; second Codex review runs next."
+- files_affected: "src/RidgelineQuotes.Api/Stock/StockCheckOptions.cs, tests/RidgelineQuotes.Tests/StockCheckTests.cs"
+---
+- timestamp: "2026-12-16T23:54:40-03:00"
+- user_prompt: "[automated Stop hook feedback, not typed by the user] Codex review of step 3 requested changes: R2-1 (P2) Retry-After values above 60 seconds are not honored."
+- assistant_response_summary: "Kept the 60s MaxRetryAfter limit because unavailable stock must never block a quote, and took Codex's alternative: a distinct flag, 'stock unavailable, API asked to wait N seconds'. Rejected requests get 'stock unavailable, request rejected by the API'; 'stock unavailable after retries' is now used only when retries were exhausted. StockApiClient caps waits over one day instead of ignoring them. All tests pass. Not committed; third and last Codex review runs next."
+- files_affected: "src/RidgelineQuotes.Api/Stock/StockCheckService.cs, src/RidgelineQuotes.Api/Stock/StockCheckOptions.cs, src/RidgelineQuotes.Api/Stock/StockApiClient.cs, tests/RidgelineQuotes.Tests/StockCheckTests.cs"
+---
+- timestamp: "2026-12-16T23:57:05-03:00"
+- user_prompt: "a"
+- assistant_response_summary: "User chose to keep working on step 3 after the review limit was reached with R3-1 open, then chose 'Limit total wait' when asked how to treat long waits. Replaced the 60s MaxRetryAfter cutoff with StockRetryOptions.MaxTotalTime (5 minutes per quote): any requested wait that fits is honored and retried, otherwise the flag is 'stock unavailable within the 5-minute limit'. 81 tests pass and the 10 samples give the expected flags against the live mock. Not committed."
+- files_affected: "src/RidgelineQuotes.Api/Stock/StockCheckOptions.cs, src/RidgelineQuotes.Api/Stock/StockCheckService.cs, tests/RidgelineQuotes.Tests/StockCheckTests.cs"

@@ -4,7 +4,8 @@ namespace RidgelineQuotes.Api.Configuration;
 
 public sealed record AppSettings(Uri StockApiUrl, string DataDirectory, DateTimeOffset? FixedNow)
 {
-    public const string DefaultStockApiUrl = "http://localhost:8080";
+    // Not "localhost": Windows tries IPv6 first, which costs 2 s per call when the API is IPv4 only.
+    public const string DefaultStockApiUrl = "http://127.0.0.1:8080";
 
     private static readonly string[] TimestampFormats =
         ["yyyy-MM-dd'T'HH:mm:sszzz", "yyyy-MM-dd'T'HH:mm:ss'Z'"];
