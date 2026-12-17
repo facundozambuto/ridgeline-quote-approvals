@@ -28,3 +28,23 @@
 - user_prompt: "yes, commit them and start step 1"
 - assistant_response_summary: "Committed CLAUDE.md and the chat log (76288dc), started the aiw dev session and implemented step 1: solution pinned to SDK 8, ReferenceDataLoader and DraftQuoteLoader, StockApiClient.GetStockAsync (batch, max 50 parts, StockApiException with RetryAfter), AppSettings, DotEnv, RepositoryRoot, FixedTimeProvider and CentralToday, GET /health. 28 tests pass; also checked live against the mock stock API and on port 5000. Step 1 code is not committed; Codex review runs next."
 - files_affected: "global.json, RidgelineQuotes.sln, .gitignore, .env.example, src/RidgelineQuotes.Api/RidgelineQuotes.Api.csproj, src/RidgelineQuotes.Api/Program.cs, src/RidgelineQuotes.Api/Configuration/AppSettings.cs, src/RidgelineQuotes.Api/Configuration/Clock.cs, src/RidgelineQuotes.Api/Configuration/DotEnv.cs, src/RidgelineQuotes.Api/Configuration/RepositoryRoot.cs, src/RidgelineQuotes.Api/Domain/ReferenceData.cs, src/RidgelineQuotes.Api/Domain/DraftQuote.cs, src/RidgelineQuotes.Api/Data/ReferenceDataLoader.cs, src/RidgelineQuotes.Api/Data/DraftQuoteLoader.cs, src/RidgelineQuotes.Api/Stock/StockModels.cs, src/RidgelineQuotes.Api/Stock/StockApiClient.cs, tests/RidgelineQuotes.Tests/RidgelineQuotes.Tests.csproj, tests/RidgelineQuotes.Tests/TestData.cs, tests/RidgelineQuotes.Tests/DataLoadingTests.cs, tests/RidgelineQuotes.Tests/ConfigurationTests.cs, tests/RidgelineQuotes.Tests/StockApiClientTests.cs, tests/RidgelineQuotes.Tests/HealthEndpointTests.cs"
+---
+- timestamp: "2026-12-16T23:41:40-03:00"
+- user_prompt: "Yes, commit the step 1 and continue with number 2"
+- assistant_response_summary: "Codex had approved step 1 with no findings; committed it via aiw dev commit (5d2c2fb). Implemented step 2: PricingService.Price (contract/list price, expired contract and discontinued flags, no totals when a price cannot be determined), QuoteTotals with exact and rounded values, ExportAgeCheck.Check with the limit passed in (it will come from the rules JSON in step 4), ReviewFlag. 58 tests pass and all sample totals match the plan. Step 2 not committed; Codex review runs next."
+- files_affected: "src/RidgelineQuotes.Api/Program.cs, src/RidgelineQuotes.Api/Domain/ReviewFlag.cs, src/RidgelineQuotes.Api/Pricing/PricedQuote.cs, src/RidgelineQuotes.Api/Pricing/PricingService.cs, src/RidgelineQuotes.Api/Pricing/ExportAgeCheck.cs, tests/RidgelineQuotes.Tests/PricingTests.cs"
+---
+- timestamp: "2026-12-16T23:42:50-03:00"
+- user_prompt: "[automated Stop hook feedback, not typed by the user] Codex review of step 2 requested changes: R1-1 (P2) Stale export check is not connected to quote pricing."
+- assistant_response_summary: "Accepted and fixed R1-1: PricingService now takes PricingRules(ExportMaxAge) and adds the stale export flag to every priced quote. The 36h value is registered in Program.cs until rules/approval_rules.json arrives in step 4. Added a registration test; 59 tests pass. Not committed; second Codex review runs next."
+- files_affected: "src/RidgelineQuotes.Api/Pricing/PricingRules.cs, src/RidgelineQuotes.Api/Pricing/PricingService.cs, src/RidgelineQuotes.Api/Program.cs, tests/RidgelineQuotes.Tests/PricingTests.cs"
+---
+- timestamp: "2026-12-16T23:44:58-03:00"
+- user_prompt: "before moving on, run the pricing fo all 10 drafts and print a table with draft_id, total_at_list, net_total effecttive discount, pricing flags"
+- assistant_response_summary: "Codex approved step 2 on the second review with no remaining findings. Ran PricingService over the 10 sample drafts with the fixed clock from a temporary program outside the repo and printed the requested table; only DQ-24107 line 1 has a pricing flag (expired contract). Step 2 still awaits permission to commit."
+- files_affected: "none"
+---
+- timestamp: "2026-12-16T23:48:30-03:00"
+- user_prompt: "before commit and moving, check if you are using the injected clock not DateTime.Now (or something like that)"
+- assistant_response_summary: "Searched src and tests for DateTime/DateTimeOffset Now, UtcNow and Today: none. PricingService gets an injected TimeProvider and uses it for the contract date (CentralToday) and export age (GetUtcNow). Noted that the API uses the real clock unless APP_FIXED_NOW is set. No code changed; step 2 still awaits permission to commit."
+- files_affected: "none"
