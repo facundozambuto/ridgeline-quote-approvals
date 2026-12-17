@@ -6,7 +6,11 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
+using RidgelineQuotes.Api.Domain;
 using RidgelineQuotes.Api.Persistence;
+using RidgelineQuotes.Api.Quotes;
+using RidgelineQuotes.Api.Routing;
+using RidgelineQuotes.Api.Rules;
 using RidgelineQuotes.Api.Stock;
 
 namespace RidgelineQuotes.Tests;
@@ -188,6 +192,56 @@ public sealed class QuoteApiTests : IDisposable
             (Text(duplicate, "status"), Text(duplicate, "duplicate_of"), Text(duplicate, "approver_id")));
         Assert.Equal(calls, _stock.Calls);
         Assert.Equal(HttpStatusCode.Conflict, (await PostDecisionAsync("DQ-24110", "approve", "U01")).StatusCode);
+    }
+
+    [Fact]
+    public async Task An_unavailable_stock_api_flags_the_quote_instead_of_blocking_it()
+    {
+        _stock.IsDown = true;
+
+        var response = await SubmitAsync(Sample("DQ-24102"));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var quote = await BodyAsync(response);
+        Assert.Equal(("needs_specialist_review", "U01"), (Text(quote, "status"), Text(quote, "approver_id")));
+        Assert.Equal("""[{"line":null,"reason":"stock unavailable after retries"}]""", quote["specialist_review_flags"]!.ToJsonString());
+        Assert.Equal(132.46m, (decimal)quote["net_total"]!);
+        Assert.Equal(5, _stock.Calls);
+    }
+
+    [Fact]
+    public async Task Simultaneous_duplicates_create_one_approval_request()
+    {
+        var drafts = Enumerable.Range(1, 8).Select(number =>
+        {
+            var draft = Sample("DQ-24102");
+            draft["draft_id"] = $"DQ-{number}";
+            return draft;
+        });
+
+        var quotes = await Task.WhenAll(drafts.Select(async draft => await BodyAsync(await SubmitAsync(draft))));
+
+        var original = Assert.Single(quotes, quote => Text(quote, "status") == "pending_approver");
+        Assert.All(quotes.Where(quote => quote != original), quote =>
+            Assert.Equal(("duplicate", Text(original, "draft_id")), (Text(quote, "status"), Text(quote, "duplicate_of"))));
+    }
+
+    [Fact]
+    public async Task A_review_waits_when_nobody_can_approve_next()
+    {
+        await SubmitAsync(Sample("DQ-24109")); // needs U02, who is out, or the backup U04
+        var services = _factory.Services;
+        var rules = services.GetRequiredService<ApprovalRules>();
+        var data = services.GetRequiredService<ReferenceData>();
+        data = data with { Approvers = data.Approvers.Values.Where(approver => approver.ApproverId != "U04").ToDictionary(approver => approver.ApproverId) };
+        var workflow = new QuoteWorkflow(services.GetRequiredService<QuoteDatabase>(), data, rules, new ApprovalRouter(data, rules, _clock), _clock);
+
+        var result = workflow.Decide("DQ-24109", "S01", Decision.Approve, null);
+
+        Assert.Equal(DecisionOutcome.NotPossible, result.Outcome);
+        Assert.Contains("U02 is out of office and no backup is available", result.Problem);
+        Assert.Equal("needs_specialist_review", Text(await GetAsync("/quotes/DQ-24109"), "status"));
+        Assert.Equal("approve_refused", Text((await GetAsync("/quotes/DQ-24109/audit")).AsArray()[^1], "action"));
     }
 
     [Fact]

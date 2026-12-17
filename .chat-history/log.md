@@ -108,3 +108,8 @@
 - user_prompt: "1. Yes, commit and goes with step 7. 2. No, let's skip this for now"
 - assistant_response_summary: "Committed step 6 (ee8300c); quote editing skipped by the user's decision. Implemented step 7: ProcessCommand.RunAsync and the 'process' argument in Program.cs (clock defaults to 2026-10-12T09:30-05:00, temporary database), and generated outputs/routing_results.json in the specified format. 192 tests pass; two live runs gave the same file. Duplicates show their own price; quotes that cannot be priced are specialist_only with null amounts. Not committed; Codex review runs next."
 - files_affected: "outputs/routing_results.json, src/RidgelineQuotes.Api/Program.cs, src/RidgelineQuotes.Api/Processing/ProcessCommand.cs, src/RidgelineQuotes.Api/Quotes/QuoteSubmission.cs, tests/RidgelineQuotes.Tests/ProcessCommandTests.cs, tests/RidgelineQuotes.Tests/SampleStockApi.cs, tests/RidgelineQuotes.Tests/QuoteApiTests.cs"
+---
+- timestamp: "2026-12-17T00:33:38-03:00"
+- user_prompt: "yes, commit and goes with the 8"
+- assistant_response_summary: "Committed step 7 (c193676). Step 8: tiers, backup approver and duplicate were already tested, so added three missing scenarios (stock API down end to end, simultaneous duplicates with different draft_ids, review that nobody can approve next) and checked the suite by breaking 12 rules one at a time; tests failed every time. No production code changed. 195 tests pass. Not committed; Codex review runs next."
+- files_affected: "tests/RidgelineQuotes.Tests/QuoteApiTests.cs, tests/RidgelineQuotes.Tests/SampleStockApi.cs"
