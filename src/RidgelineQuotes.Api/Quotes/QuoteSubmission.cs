@@ -6,7 +6,8 @@ using RidgelineQuotes.Api.Routing;
 
 namespace RidgelineQuotes.Api.Quotes;
 
-public sealed record SubmissionResult(SubmissionKind Kind, Quote Quote);
+/// <param name="Requirement">Who must approve besides the specialist. Only for new quotes.</param>
+public sealed record SubmissionResult(SubmissionKind Kind, Quote Quote, ApprovalRequirement? Requirement);
 
 /// <summary>Takes in a draft: finds duplicates, evaluates it and puts it at the first stage of the workflow.</summary>
 public sealed class QuoteSubmission(
@@ -34,7 +35,8 @@ public sealed class QuoteSubmission(
         };
 
         session.Commit();
-        return new SubmissionResult(submission.Kind, quote);
+        return new SubmissionResult(
+            submission.Kind, quote, submission.Kind == SubmissionKind.New ? evaluation!.Route.Requirement : null);
     }
 
     private SubmissionKind Classify(DraftQuote draft)
