@@ -30,7 +30,12 @@ public sealed class ApprovalRouter(ReferenceData data, ApprovalRules rules, Time
         if (tier is null)
             return new ApprovalRoute(ApprovalRequirement.SpecialistOnly, null, []);
 
-        var region = tier.MatchCustomerRegion ? data.Customers[customerId].Region : null;
+        // A stored quote is routed again after its review, and a newer export may no longer have the customer.
+        var customer = data.Customers.GetValueOrDefault(customerId);
+        if (tier.MatchCustomerRegion && customer is null)
+            return Unassigned($"customer {customerId} not found");
+
+        var region = tier.MatchCustomerRegion ? customer!.Region : null;
         var candidates = data.Approvers.Values
             .Where(approver => approver.Role == tier.ApproverRole && (region is null || approver.Region == region))
             .ToList();

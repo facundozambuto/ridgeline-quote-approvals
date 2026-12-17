@@ -12,6 +12,7 @@ public sealed record QuoteTotals(decimal Net, decimal List)
 {
     public decimal EffectiveDiscountPct => (1 - Net / List) * 100;
 
+    public decimal RoundedList => Round(List);
     public decimal RoundedNet => Round(Net);
     public decimal RoundedEffectiveDiscountPct => Round(EffectiveDiscountPct);
 

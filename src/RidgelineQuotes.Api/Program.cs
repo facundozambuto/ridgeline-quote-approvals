@@ -1,7 +1,11 @@
+using System.Text.Json;
 using RidgelineQuotes.Api.Configuration;
 using RidgelineQuotes.Api.Data;
 using RidgelineQuotes.Api.Duplicates;
+using RidgelineQuotes.Api.Endpoints;
+using RidgelineQuotes.Api.Persistence;
 using RidgelineQuotes.Api.Pricing;
+using RidgelineQuotes.Api.Quotes;
 using RidgelineQuotes.Api.Routing;
 using RidgelineQuotes.Api.Rules;
 using RidgelineQuotes.Api.Stock;
@@ -25,12 +29,27 @@ builder.Services.AddSingleton(new StockRetryOptions());
 builder.Services.AddSingleton<PricingService>();
 builder.Services.AddSingleton<ApprovalRouter>();
 builder.Services.AddSingleton<DuplicateDetector>();
+builder.Services.AddSingleton(new QuoteDatabase(settings.DatabasePath));
+builder.Services.AddSingleton<QuoteWorkflow>();
 builder.Services.AddHttpClient<StockApiClient>(client => client.BaseAddress = settings.StockApiUrl);
 builder.Services.AddTransient<StockCheckService>();
+builder.Services.AddTransient<QuoteEvaluator>();
+builder.Services.AddTransient<QuoteSubmission>();
+builder.Services.AddProblemDetails();
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false); // Plain 400, also in development.
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+    options.SerializerOptions.PropertyNameCaseInsensitive = false;
+});
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapQuoteEndpoints();
 
 app.Run();
 

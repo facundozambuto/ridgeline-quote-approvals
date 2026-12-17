@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace RidgelineQuotes.Api.Configuration;
 
-public sealed record AppSettings(Uri StockApiUrl, string DataDirectory, string RulesPath, DateTimeOffset? FixedNow)
+public sealed record AppSettings(Uri StockApiUrl, string DataDirectory, string RulesPath, string DatabasePath, DateTimeOffset? FixedNow)
 {
     // Not "localhost": Windows tries IPv6 first, which costs 2 s per call when the API is IPv4 only.
     public const string DefaultStockApiUrl = "http://127.0.0.1:8080";
@@ -18,6 +18,7 @@ public sealed record AppSettings(Uri StockApiUrl, string DataDirectory, string R
             ParseUrl(Value("STOCK_API_URL") ?? DefaultStockApiUrl),
             ResolvePath("DATA_DIR", "data"),
             ResolvePath("RULES_PATH", Path.Combine("rules", "approval_rules.json")),
+            ResolvePath("DB_PATH", "quotes.db"),
             Value("APP_FIXED_NOW") is { } now ? ParseTimestamp(now) : null);
 
         string? Value(string name) =>

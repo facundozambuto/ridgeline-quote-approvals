@@ -95,6 +95,11 @@ public class RoutingTests
     }
 
     [Fact]
+    public void Flags_a_customer_that_is_no_longer_in_the_export() =>
+        AssertUnassigned("customer GONE not found",
+            new ApprovalRouter(Data, Rules, Clock).Route("GONE", new QuoteTotals(80, 100)));
+
+    [Fact]
     public void A_quote_without_totals_is_not_routed()
     {
         var route = new ApprovalRouter(Data, Rules, Clock).Route("UNKNOWN", null);
@@ -115,6 +120,7 @@ public class RoutingTests
     [InlineData("\"export_max_age_hours\": 36", "\"export_max_age_hours\": 0")]
     [InlineData("\"stock_max_age_hours\": 24", "\"stock_max_age_hours\": -1")]
     [InlineData("\"duplicate_window_hours\": 24", "\"duplicate_window_hours\": 0")]
+    [InlineData("\"quote_specialist\"", "\"\"")]
     [InlineData("0.85", "85")]
     [InlineData("net_total_at_least", "net_total_atleast")]
     [InlineData("\"min_extraction_confidence\": 0.85,", "")]
