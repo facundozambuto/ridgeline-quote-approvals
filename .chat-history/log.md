@@ -113,3 +113,8 @@
 - user_prompt: "yes, commit and goes with the 8"
 - assistant_response_summary: "Committed step 7 (c193676). Step 8: tiers, backup approver and duplicate were already tested, so added three missing scenarios (stock API down end to end, simultaneous duplicates with different draft_ids, review that nobody can approve next) and checked the suite by breaking 12 rules one at a time; tests failed every time. No production code changed. 195 tests pass. Not committed; Codex review runs next."
 - files_affected: "tests/RidgelineQuotes.Tests/QuoteApiTests.cs, tests/RidgelineQuotes.Tests/SampleStockApi.cs"
+---
+- timestamp: "2026-12-17T00:38:18-03:00"
+- user_prompt: "next step 9 no codex verification"
+- assistant_response_summary: "Committed step 8 (6ea1782). Wrote README.md with exactly the five requested headings and a Mermaid production diagram, without starting a Codex review session as asked. Followed the README in a fresh clone (process command, 195 tests, API submit and approve) and parsed the diagram with Mermaid. README not committed yet."
+- files_affected: "README.md"
