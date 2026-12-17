@@ -1,0 +1,19 @@
+{
+  "export_max_age_hours": 36,
+  "stock_max_age_hours": 24,
+  "min_extraction_confidence": 0.85,
+  "approval_tiers": [
+    {
+      "approver_role": "vp_sales",
+      "seniority": 2,
+      "effective_discount_over_pct": 25
+    },
+    {
+      "approver_role": "regional_manager",
+      "seniority": 1,
+      "match_customer_region": true,
+      "effective_discount_over_pct": 15,
+      "net_total_at_least": 25000
+    }
+  ]
+}

@@ -16,6 +16,7 @@ public class ConfigurationTests
 
         Assert.Equal("http://127.0.0.1:8080/", settings.StockApiUrl.AbsoluteUri);
         Assert.Equal(Path.Combine(Path.GetTempPath(), "data"), settings.DataDirectory);
+        Assert.Equal(Path.Combine(Path.GetTempPath(), "rules", "approval_rules.json"), settings.RulesPath);
         Assert.Null(settings.FixedNow);
     }
 

@@ -1,12 +1,15 @@
 using RidgelineQuotes.Api.Configuration;
 using RidgelineQuotes.Api.Data;
 using RidgelineQuotes.Api.Pricing;
+using RidgelineQuotes.Api.Routing;
+using RidgelineQuotes.Api.Rules;
 using RidgelineQuotes.Api.Stock;
 
 var root = RepositoryRoot.Find();
 if (root is not null) DotEnv.Load(Path.Combine(root, ".env"));
 
 var settings = AppSettings.Read(Environment.GetEnvironmentVariable, root);
+var rules = ApprovalRules.Load(settings.RulesPath);
 
 // Without ASPNETCORE_URLS, ASP.NET Core listens on http://localhost:5000.
 var builder = WebApplication.CreateBuilder(args);
@@ -14,11 +17,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton(settings);
 builder.Services.AddSingleton(settings.FixedNow is { } now ? new FixedTimeProvider(now) : TimeProvider.System);
 builder.Services.AddSingleton(ReferenceDataLoader.Load(settings.DataDirectory));
-// Step 4 replaces these two values with the ones in rules/approval_rules.json.
-builder.Services.AddSingleton(new PricingRules(ExportMaxAge: TimeSpan.FromHours(36)));
-builder.Services.AddSingleton(new StockRules(MaxReadingAge: TimeSpan.FromHours(24)));
+builder.Services.AddSingleton(rules);
+builder.Services.AddSingleton(new PricingRules(ExportMaxAge: TimeSpan.FromHours(rules.ExportMaxAgeHours)));
+builder.Services.AddSingleton(new StockRules(MaxReadingAge: TimeSpan.FromHours(rules.StockMaxAgeHours)));
 builder.Services.AddSingleton(new StockRetryOptions());
 builder.Services.AddSingleton<PricingService>();
+builder.Services.AddSingleton<ApprovalRouter>();
 builder.Services.AddHttpClient<StockApiClient>(client => client.BaseAddress = settings.StockApiUrl);
 builder.Services.AddTransient<StockCheckService>();
 

@@ -73,3 +73,18 @@
 - user_prompt: "a"
 - assistant_response_summary: "User chose to keep working on step 3 after the review limit was reached with R3-1 open, then chose 'Limit total wait' when asked how to treat long waits. Replaced the 60s MaxRetryAfter cutoff with StockRetryOptions.MaxTotalTime (5 minutes per quote): any requested wait that fits is honored and retried, otherwise the flag is 'stock unavailable within the 5-minute limit'. 81 tests pass and the 10 samples give the expected flags against the live mock. Not committed."
 - files_affected: "src/RidgelineQuotes.Api/Stock/StockCheckOptions.cs, src/RidgelineQuotes.Api/Stock/StockCheckService.cs, tests/RidgelineQuotes.Tests/StockCheckTests.cs"
+---
+- timestamp: "2026-12-17T00:00:30-03:00"
+- user_prompt: "yes, let's commit and follow with step 4"
+- assistant_response_summary: "Committed step 3 with --accept-unapproved (de0b9c6). Implemented step 4: rules/approval_rules.json with tiers and the 36h, 24h and 0.85 limits, ApprovalRules.Load with startup validation, ApprovalRouter.Route (exact totals, regional manager by customer region, backup chain with loop guard, flag when nobody is available), ExtractionCheck.Check, RULES_PATH setting. 122 tests pass and the 9 non-duplicate samples route as planned. Not committed; Codex review runs next."
+- files_affected: "rules/approval_rules.json, .env.example, src/RidgelineQuotes.Api/Program.cs, src/RidgelineQuotes.Api/Configuration/AppSettings.cs, src/RidgelineQuotes.Api/Rules/ApprovalRules.cs, src/RidgelineQuotes.Api/Routing/ApprovalRouter.cs, src/RidgelineQuotes.Api/Extraction/ExtractionCheck.cs, tests/RidgelineQuotes.Tests/RoutingTests.cs, tests/RidgelineQuotes.Tests/ConfigurationTests.cs, tests/RidgelineQuotes.Tests/TestData.cs"
+---
+- timestamp: "2026-12-17T00:01:52-03:00"
+- user_prompt: "[automated Stop hook feedback, not typed by the user] Codex review of step 4 requested changes: R1-1 (P2) Rules validation permits tier configurations that misroute approvals."
+- assistant_response_summary: "Accepted R1-1 for tier order and limit ranges: ApprovalRules.Parse now rejects out-of-range limits and, via RequireSeniorityOrder, tiers not listed from highest to lowest limit. Declined to block changing 25% to 26% or to hard-code role names, because the policy is meant to be editable in the JSON file. Not committed; second Codex review runs next."
+- files_affected: "src/RidgelineQuotes.Api/Rules/ApprovalRules.cs, tests/RidgelineQuotes.Tests/RoutingTests.cs"
+---
+- timestamp: "2026-12-17T00:03:06-03:00"
+- user_prompt: "[automated Stop hook feedback, not typed by the user] Codex review of step 4 requested changes: R2-1 (P2) Tier validation misses overlaps between discount and net thresholds."
+- assistant_response_summary: "Accepted R2-1: each tier in rules/approval_rules.json now has a required, unique seniority. ApprovalRules.Parse sorts tiers by it, so file order no longer matters, and RequireReachableTiers rejects a senior tier whose limit is not higher than a junior one. Added tests including Codex's net-only manager scenario. Not committed; third Codex review runs next."
+- files_affected: "rules/approval_rules.json, src/RidgelineQuotes.Api/Rules/ApprovalRules.cs, tests/RidgelineQuotes.Tests/RoutingTests.cs"

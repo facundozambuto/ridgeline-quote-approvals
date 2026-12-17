@@ -4,6 +4,9 @@ namespace RidgelineQuotes.Tests;
 
 internal static class TestData
 {
-    public static string Folder { get; } = Path.Combine(
-        RepositoryRoot.Find() ?? throw new InvalidOperationException("Repository root not found."), "data");
+    private static readonly string Root =
+        RepositoryRoot.Find() ?? throw new InvalidOperationException("Repository root not found.");
+
+    public static string Folder { get; } = Path.Combine(Root, "data");
+    public static string RulesPath { get; } = Path.Combine(Root, "rules", "approval_rules.json");
 }
